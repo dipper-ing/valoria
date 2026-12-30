@@ -16,8 +16,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(CorreoYaRegistradoException.class)
     public ResponseEntity<ErrorResponse> manejarCorreoDuplicado(CorreoYaRegistradoException ex) {
-        ErrorResponse cuerpo = new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage(), Map.of());
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(cuerpo);
+        return responder(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -29,9 +28,23 @@ public class GlobalExceptionHandler {
         ErrorResponse cuerpo = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Datos invalidos", errores);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(cuerpo);
     }
+
     @ExceptionHandler(CredencialesInvalidasException.class)
     public ResponseEntity<ErrorResponse> manejarCredencialesInvalidas(CredencialesInvalidasException ex) {
-        ErrorResponse cuerpo = new ErrorResponse(HttpStatus.UNAUTHORIZED.value(), ex.getMessage(), Map.of());
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(cuerpo);
+        return responder(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    @ExceptionHandler(RecursoNoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> manejarNoEncontrado(RecursoNoEncontradoException ex) {
+        return responder(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(ConflictoException.class)
+    public ResponseEntity<ErrorResponse> manejarConflicto(ConflictoException ex) {
+        return responder(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    private ResponseEntity<ErrorResponse> responder(HttpStatus status, String mensaje) {
+        return ResponseEntity.status(status).body(new ErrorResponse(status.value(), mensaje, Map.of()));
     }
 }
