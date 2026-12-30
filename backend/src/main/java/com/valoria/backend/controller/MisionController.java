@@ -1,5 +1,6 @@
 package com.valoria.backend.controller;
 
+import com.valoria.backend.dto.CompletarMisionResponse;
 import com.valoria.backend.dto.CrearMisionRequest;
 import com.valoria.backend.dto.ListaMisionesResponse;
 import com.valoria.backend.dto.MisionResponse;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,5 +35,10 @@ public class MisionController {
     @GetMapping
     public ListaMisionesResponse listar(Authentication auth) {
         return misionService.listar(auth.getName());
+    }
+
+    @PostMapping("/{id}/completar")
+    public CompletarMisionResponse completar(Authentication auth, @PathVariable Long id) {
+        return misionService.completar(auth.getName(), id);
     }
 }

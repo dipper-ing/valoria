@@ -11,10 +11,11 @@ public record MisionResponse(
         boolean completada,
         int xpRecompensa,
         int oroRecompensa,
-        int rachaDias
+        int rachaDias,
+        boolean rachaEnRiesgo
 ) {
 
-    public static MisionResponse desde(Mision mision, boolean completada) {
+    public static MisionResponse desde(Mision mision, boolean completada, int rachaVigente, boolean enRiesgo) {
         return new MisionResponse(
                 mision.getId(),
                 mision.getNombre(),
@@ -23,6 +24,7 @@ public record MisionResponse(
                 completada,
                 mision.getXpRecompensa(),
                 mision.getOroRecompensa(),
-                mision.getRachaDias());
+                rachaVigente,
+                enRiesgo);
     }
 }

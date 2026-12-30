@@ -11,6 +11,7 @@ public record PersonajeResponse(
         Integer xpSiguienteNivel,
         int oro,
         int rachaGeneralDias,
+        boolean rachaEnRiesgo,
         int pocionesDisponibles
 ) {
 }

@@ -1,8 +1,10 @@
 package com.valoria.backend.exception;
 
 import com.valoria.backend.dto.ErrorResponse;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -49,6 +51,17 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     public ResponseEntity<ErrorResponse> manejarPeticionMalFormada(Exception ex) {
         return responder(HttpStatus.BAD_REQUEST, "La peticion tiene un formato o un valor no valido");
+    }
+
+    @ExceptionHandler(ReglaNegocioException.class)
+    public ResponseEntity<ErrorResponse> manejarReglaNegocio(ReglaNegocioException ex) {
+        return responder(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    // Dos peticiones simultaneas sobre el mismo dato: la base de datos deja pasar solo una
+    @ExceptionHandler({DataIntegrityViolationException.class, ObjectOptimisticLockingFailureException.class})
+    public ResponseEntity<ErrorResponse> manejarPeticionSimultanea(Exception ex) {
+        return responder(HttpStatus.CONFLICT, "La operacion choca con otra ya realizada, intenta de nuevo");
     }
 
     private ResponseEntity<ErrorResponse> responder(HttpStatus status, String mensaje) {
