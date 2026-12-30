@@ -100,6 +100,8 @@ erDiagram
   regla en `requisitos.md`) — la tabla sirve para cachear el valor y para nombres de rango
   personalizados.
 - `PERSONAJE` 1:N `MISION` y 1:N `META`.
+- `MISION.clase_personaje_id` (FK a `CLASE_PERSONAJE`): la categoria que pide HU-08; no estaba en el ERD original.
+- `PERSONAJE` y `MISION` tienen columna `version` (bloqueo optimista contra peticiones simultaneas).
 - `MISION` N:N `META` vía tabla intermedia `MISION_META` (campo `dano_por_completar`, con valor
   fijo según la frecuencia de la misión — ver regla de negocio en `requisitos.md`).
 - `PERSONAJE` N:N `INSIGNIA` vía tabla intermedia `PERSONAJE_INSIGNIA`.

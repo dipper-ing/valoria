@@ -104,3 +104,39 @@ Respuesta 404: la misión no existe o no pertenece al usuario
 | PUT | `/admin/clases` `/admin/niveles` `/admin/insignias` | Administra el catálogo base | Sí (ADMIN) | HU-21 |
 
 **Total: 18 rutas.**
+
+---
+
+## Detalle de los endpoints del MVP (implementados)
+
+Todos requieren `Authorization: Bearer <token>`. Errores: `{ status, mensaje, errores }`.
+
+| Método y ruta | Cuerpo | Respuesta | Errores |
+|---|---|---|---|
+| `GET /clases` | — | 200 `[{ id, nombre, descripcion }]` | 401 |
+| `POST /personajes` | `{ nombre, claseId }` | 201 hoja de personaje | 400, 404 clase, 409 ya tiene personaje |
+| `GET /personajes/me` | — | 200 hoja de personaje | 404 sin personaje |
+| `POST /misiones` | `{ nombre, frecuencia, claseId }` | 201 misión | 400, 404 |
+| `GET /misiones` | — | 200 `{ pendientes: [], completadas: [] }` | 404 sin personaje |
+| `POST /misiones/{id}/completar` | — | 200 recompensa | 400 ya completada en el ciclo, 404, 409 simultánea |
+
+`GET /clases` no estaba en el contrato original: el frontend lo necesita para listar las clases.
+`frecuencia` es `UNICA`, `DIARIA` o `SEMANAL`.
+
+```json
+// Hoja de personaje
+{ "id": 1, "nombre": "Ana", "clase": { "id": 2, "nombre": "Mago", "descripcion": "Habitos de estudio" },
+  "nivel": 2, "rango": "Aprendiz", "xpActual": 295, "xpNivelActual": 283, "xpSiguienteNivel": 520,
+  "oro": 20, "rachaGeneralDias": 7, "rachaEnRiesgo": false, "pocionesDisponibles": 1 }
+
+// Mision
+{ "id": 1, "nombre": "Leer 20 minutos", "frecuencia": "DIARIA", "clase": { "id": 2, "nombre": "Mago" },
+  "completada": false, "xpRecompensa": 25, "oroRecompensa": 10, "rachaDias": 3, "rachaEnRiesgo": true }
+
+// Completar mision
+{ "xpGanado": 25, "oroGanado": 10, "rachaActual": 7, "rachaGeneral": 7,
+  "nivel": 2, "xpActual": 295, "subioDeNivel": true }
+```
+
+La barra de XP va de `xpNivelActual` a `xpSiguienteNivel` (`null` en el nivel máximo).
+`rachaActual` es la racha de la misión; `rachaGeneral`, la del personaje.
