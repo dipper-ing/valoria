@@ -6,6 +6,11 @@
 > Documentos fuente completos en `docs/`: `requisitos.md` (RF/RNF + reglas de negocio),
 > `historias-usuario.md` (26 HUs), `api-contrato.md` (18 endpoints), `modelo-datos.md` (ERD),
 > `diagrama-clases.md`, `arquitectura.md`.
+>
+> **Para quien edite esto (persona o Claude):** el trabajo de **las dos personas** del equipo
+> debe quedar reflejado aquí. Al empezar una sesión, después de `git pull`, se revisa
+> `git log` y los archivos nuevos (`backend/` y `frontend/`) y se actualizan las secciones 4, 14
+> y 16 con lo que la otra persona agregó. Así el contexto queda igual en ambos clones.
 
 ## 1. Qué es VALORIA
 
@@ -53,10 +58,9 @@ Owner, Frontend, Backend, Base de Datos, DevOps/Azure. Ningún rol es fijo de un
       visuales en Figma (el sistema de diseño conceptual ya está definido, ver sección 9).
 - [~] **Fase 3 — Configuración técnica** (en progreso, avanzando en paralelo con Fase 4 — no es
       estrictamente secuencial): [x] proyecto Spring Boot (`backend/`, Java 17 + Maven),
-      [x] PostgreSQL local vía Docker Compose. Pendiente: [ ] proyecto frontend React+Vite,
-      [ ] recursos en Azure, [ ] pipeline CI/CD, [ ] credenciales OAuth2 de Google. Se retoman
-      cuando el backend tenga algo real que exponer/desplegar, o cuando el segundo integrante
-      del equipo (GitHub: `Joselito17821`, invitado el 2026-09-15) se sume activamente.
+      [x] PostgreSQL local vía Docker Compose, [x] proyecto frontend React+Vite (`frontend/`,
+      PR #7, Joselito). Pendiente: [ ] recursos en Azure, [ ] pipeline CI/CD, [ ] credenciales
+      OAuth2 de Google. Se retoman cuando el backend tenga algo real que desplegar.
 - [~] **Fase 4 — Backend** (en progreso): [x] entidad JPA `Usuario` + enum `Role` (tabla creada
       vía `ddl-auto=update`), [x] `POST /auth/registro` funcionando de punta a punta y probado en
       Postman (Controller → Service → Repository, BCrypt, DTOs de entrada/salida, manejo global
@@ -64,11 +68,15 @@ Owner, Frontend, Backend, Base de Datos, DevOps/Azure. Ningún rol es fijo de un
       + registro que devuelve token: **HU-01 y HU-02 completas** (PR #6), [x] filtro JWT
       (`JwtAuthenticationFilter` + `UsuarioDetailsService`), 401 sin token (`AuthenticationEntryPoint`)
       y `POST /auth/logout` (HU-03) como primer endpoint protegido, [x] CORS (PR #7, Joselito).
-      *Siguiente paso*: entidad `Personaje` (+ catálogo `CLASE_PERSONAJE`) y endpoints
-      `POST /personajes` y `GET /personajes/me` (HU-05, HU-07). Login con Google y documentación
-      Swagger, pendientes.
-- [ ] **Fase 5 — Frontend**: pantallas (login, hoja de personaje, misiones, mapa, perfil),
-      conexión con la API, estética pixel-RPG.
+      [x] `Personaje` + catálogos `CLASE_PERSONAJE` y `NIVEL` (HU-05, HU-07), [x] crear y listar
+      misiones (HU-08, HU-09), [x] completar misión con XP, oro, subida de nivel y rachas
+      (HU-11 a HU-14). **El backend del MVP está completo.** Pendiente: HU-06, HU-10, HU-15
+      (usar poción), jefes, insignias, admin, login con Google y documentación Swagger.
+- [~] **Fase 5 — Frontend** (en progreso, a cargo de Joselito): [x] proyecto `frontend/` (React 19 +
+      Vite), [x] pantalla de registro y login conectada a `POST /auth/registro` y `POST /auth/login`
+      (PR #7), con mensajes por campo y token guardado en `localStorage`. Pendiente: pantallas
+      de hoja de personaje, misiones, mapa y perfil, uso del token en rutas protegidas y
+      estética pixel-RPG completa (ver sección 12). Detalle de cómo correrlo en la sección 16.
 - [ ] **Fase 6 — Integraciones externas**: sincronización de misiones con Google Calendar.
 - [ ] **Fase 7 — Pruebas**: Postman, JUnit + Mockito, pruebas de integración, QA manual.
 - [ ] **Fase 8 — Despliegue**: Azure App Service, Azure Database for PostgreSQL, Azure Static
@@ -228,12 +236,19 @@ duras sin blur. Barra de vida/XP segmentada, no lisa.
 
 ## 14. Siguiente paso inmediato
 
-Personaje (EP-02, HU-05 y HU-07): entidad `Personaje` (1:1 con `Usuario`, ver
-`docs/modelo-datos.md`) con el catálogo `CLASE_PERSONAJE` (Guerrero/Mago/Clérigo/Pícaro) como
-tabla propia, `POST /personajes` (nombre + clase, nivel 1 con 0 XP) y `GET /personajes/me`. El
-usuario sale del token (`SecurityContext`), nunca del body. Pendientes menores: apagar
-`spring.jpa.open-in-view`, y en Azure definir la variable `JWT_SECRET` real (el valor por
-defecto es solo para desarrollo local). Login con Google queda para después.
+Frontend del MVP (Joselito o quien tenga el rol): crear personaje, hoja de personaje, lista de
+misiones y completar misión, consumiendo los endpoints de `docs/api-contrato.md` (sección
+"Detalle de los endpoints del MVP"). Si `GET /personajes/me` responde 404, mandar a crear el
+personaje. En backend siguen HU-10 (editar/eliminar misión), HU-06 y HU-15.
+
+Decisiones tomadas al implementar el MVP (revisables por el equipo):
+- Recompensas (XP/oro) por frecuencia: única 50/20, diaria 25/10, semanal 100/40.
+- `xp_actual` es XP total acumulado; `NIVEL.xp_requerido` es el total para alcanzar ese nivel.
+- "Día" y "semana" (lunes a domingo) se calculan en `app.zona-horaria` (`America/Bogota`).
+- Las rachas rotas se calculan al leer; no hay tarea programada.
+- En riesgo: falta cumplir el ciclo y quedan 6 h (diaria) o 24 h (semanal).
+
+Pendientes menores: en Azure definir `JWT_SECRET` real (y `APP_ZONA_HORARIA` si cambia).
 
 ## 15. Troubleshooting (problemas ya resueltos, para no repetir el diagnóstico)
 
@@ -257,3 +272,30 @@ Cómo diagnosticarlo y arreglarlo:
    primera vez que crea el volumen. Hay que forzar la recreación completa:
    `docker compose down -v` (el `-v` sí borra el volumen, a diferencia del `down` normal) y
    luego `docker compose up -d`.
+
+## 16. Frontend (`frontend/`): estado y cómo correrlo
+
+React 19 + Vite, a cargo de Joselito (PR #7). Hoy cubre solo el flujo de autenticación.
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+La app queda en `http://localhost:5173` y necesita el backend corriendo en `http://localhost:8080`.
+`VITE_API_URL` (en `frontend/.env`) cambia la URL del backend sin tocar código.
+
+- **Estructura:** `src/App.jsx` (pantalla de registro y login), `src/services/authService.js`
+  (`register`, `login`, `getAuthHeaders`), `src/assets/` (imágenes), `src/App.css` e `index.css`.
+- **Sesión:** el JWT se guarda en `localStorage` como `valoria_token` y el usuario como
+  `valoria_user`. `getAuthHeaders()` devuelve `{ Authorization: 'Bearer <token>' }` para rutas
+  protegidas. El logout del frontend borra ambas claves (el backend no guarda sesiones).
+- **Errores:** el frontend lee `mensaje` y `errores` (por campo) de la respuesta del backend; por
+  eso todos los errores de la API deben conservar la forma `{ status, mensaje, errores }`.
+- **CORS:** el backend acepta solo el origen definido en `app.cors.allowed-origin`
+  (`${FRONTEND_URL:http://localhost:5173}`); al desplegar en Vercel se define `FRONTEND_URL`.
+- **Lint:** `npm run lint` (oxlint).
+- **Pendiente:** decidir si el token seguirá en `localStorage` (queda al alcance de XSS) o pasa a
+  cookies `HttpOnly`; manejar el 401 del backend llevando a la persona al login.
